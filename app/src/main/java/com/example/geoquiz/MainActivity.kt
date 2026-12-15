@@ -52,8 +52,7 @@ class MainActivity : AppCompatActivity() {
                 btnTrue.visibility = View.VISIBLE
                 btnFalse.visibility = View.VISIBLE
             } else {
-                btnNext.visibility = View.GONE
-                btnNext.isEnabled = false
+                // ✅ Если дошли до конца — показываем результат
                 showResult()
             }
         }
@@ -71,19 +70,15 @@ class MainActivity : AppCompatActivity() {
 
         btnTrue.visibility = View.GONE
         btnFalse.visibility = View.GONE
+
+        // ✅ Если это последний вопрос — показываем результат
+        if (currentIndex == questions.size - 1) {
+            showResult()
+        }
     }
 
     private fun updateQuestion() {
         tvQuestion.text = questions[currentIndex].text
-
-        // Если это последний вопрос — скрываем кнопку Next заранее
-        if (currentIndex == questions.size - 1) {
-            btnNext.visibility = View.GONE
-            btnNext.isEnabled = false
-        } else {
-            btnNext.visibility = View.VISIBLE
-            btnNext.isEnabled = true
-        }
     }
 
     private fun showResult() {
@@ -96,11 +91,18 @@ class MainActivity : AppCompatActivity() {
             else -> "Попробуй ещё раз 📚"
         }
 
-        Toast.makeText(
-            this,
-            "$message\nПравильных ответов: $score из ${questions.size} ($percentage%)",
-            Toast.LENGTH_LONG
-        ).show()
+        // Показываем результат вместо вопроса
+        tvQuestion.text = """
+            $message
+            
+            Правильных ответов: $score из ${questions.size}
+            Результат: $percentage%
+        """.trimIndent()
+
+        // Скрываем все кнопки
+        btnTrue.visibility = View.GONE
+        btnFalse.visibility = View.GONE
+        btnNext.visibility = View.GONE
     }
 }
 
