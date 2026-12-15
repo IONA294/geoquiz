@@ -1,6 +1,7 @@
 package com.example.geoquiz
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
@@ -36,59 +37,68 @@ class MainActivity : AppCompatActivity() {
 
         updateQuestion()
 
-        // Обработчик кнопки TRUE
         btnTrue.setOnClickListener {
             checkAnswer(true)
         }
 
-        // Обработчик кнопки FALSE
         btnFalse.setOnClickListener {
             checkAnswer(false)
         }
 
-        // Обработчик кнопки NEXT
         btnNext.setOnClickListener {
             currentIndex++
             if (currentIndex < questions.size) {
                 updateQuestion()
-                // Показываем кнопки ответов для нового вопроса
-                btnTrue.visibility = android.view.View.VISIBLE
-                btnFalse.visibility = android.view.View.VISIBLE
+                btnTrue.visibility = View.VISIBLE
+                btnFalse.visibility = View.VISIBLE
             } else {
-                // Последний вопрос — скрываем кнопку Next
-                btnNext.visibility = android.view.View.GONE
+                btnNext.visibility = View.GONE
                 btnNext.isEnabled = false
                 showResult()
             }
         }
     }
 
-    // Функция проверки ответа
     private fun checkAnswer(userAnswer: Boolean) {
         val correctAnswer = questions[currentIndex].answer
 
         if (userAnswer == correctAnswer) {
             score++
-            Toast.makeText(this, "Правильно!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "✅ Правильно!", Toast.LENGTH_SHORT).show()
         } else {
-            Toast.makeText(this, "Неправильно!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "❌ Неправильно!", Toast.LENGTH_SHORT).show()
         }
 
-        // Скрываем кнопки True/False после ответа
-        btnTrue.visibility = android.view.View.GONE
-        btnFalse.visibility = android.view.View.GONE
+        btnTrue.visibility = View.GONE
+        btnFalse.visibility = View.GONE
     }
 
-    // Функция обновления текста вопроса
     private fun updateQuestion() {
         tvQuestion.text = questions[currentIndex].text
+
+        // Если это последний вопрос — скрываем кнопку Next заранее
+        if (currentIndex == questions.size - 1) {
+            btnNext.visibility = View.GONE
+            btnNext.isEnabled = false
+        } else {
+            btnNext.visibility = View.VISIBLE
+            btnNext.isEnabled = true
+        }
     }
 
-    // Функция показа результата
     private fun showResult() {
+        val percentage = (score.toDouble() / questions.size * 100).toInt()
+
+        val message = when {
+            percentage >= 80 -> "Отлично! 🎉"
+            percentage >= 60 -> "Хорошо! 👍"
+            percentage >= 40 -> "Неплохо 🙂"
+            else -> "Попробуй ещё раз 📚"
+        }
+
         Toast.makeText(
             this,
-            "Тест завершён!\nПравильных ответов: $score из ${questions.size}",
+            "$message\nПравильных ответов: $score из ${questions.size} ($percentage%)",
             Toast.LENGTH_LONG
         ).show()
     }
